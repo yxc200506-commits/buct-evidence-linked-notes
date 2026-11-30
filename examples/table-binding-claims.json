@@ -1,0 +1,23 @@
+{
+  "source_file": "table-binding-source.txt",
+  "bindings": [
+    {
+      "claim_id": "C1",
+      "page": 2,
+      "header_line": 2,
+      "row_line": 4,
+      "object": {
+        "column": "Sample",
+        "value": "A"
+      },
+      "condition": {
+        "column": "Condition",
+        "value": "dry"
+      },
+      "result": {
+        "column": "Difference",
+        "value": "≈ 8 mV"
+      }
+    }
+  ]
+}

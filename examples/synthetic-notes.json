@@ -1,0 +1,47 @@
+{
+  "example_notice": "完全合成的接口示例，不是正式案例结果",
+  "sections": [
+    {"section_id": "sec-method", "source_heading": "第 1 节 方法", "anchors": ["ev-001"]},
+    {"section_id": "sec-results", "source_heading": "第 2 节 结果", "anchors": ["ev-002"]}
+  ],
+  "findings": [
+    {
+      "finding_id": "finding-001",
+      "statement": "培养 7 天后，20 °C 组发芽率为 72 %，低于 25 °C 组的 88 %。",
+      "object": "同批种子",
+      "method": "恒温培养后计数",
+      "variables": ["培养温度", "第 7 天发芽率"],
+      "comparator": "25 °C 组",
+      "measured_values": [
+        {"value": 72, "unit": "%", "condition": "20 °C"},
+        {"value": 88, "unit": "%", "condition": "25 °C"}
+      ],
+      "conditions": ["每组 50 粒", "培养 7 天"],
+      "section_id": "sec-results",
+      "evidence_ids": ["ev-001", "ev-002"]
+    }
+  ],
+  "evidence_ledger": [
+    {
+      "evidence_id": "ev-001",
+      "source_file": "synthetic-source.txt",
+      "pdf_page": 1,
+      "section_id": "sec-method",
+      "locator": {"label": "方法第 1 段", "occurrence": 1},
+      "quote": "将同批种子分别置于 20 °C 和 25 °C，每组 50 粒，培养 7 天。",
+      "supports": [{"type": "section", "id": "sec-method"}, {"type": "finding", "id": "finding-001"}],
+      "verification": "verified"
+    },
+    {
+      "evidence_id": "ev-002",
+      "source_file": "synthetic-source.txt",
+      "pdf_page": 2,
+      "section_id": "sec-results",
+      "locator": {"label": "结果第 1 段", "occurrence": 1},
+      "quote": "第 7 天，20 °C 组发芽率为 72 %，25 °C 组为 88 %。",
+      "supports": [{"type": "section", "id": "sec-results"}, {"type": "finding", "id": "finding-001"}],
+      "verification": "verified"
+    }
+  ],
+  "run_status": {"status": "success", "reason": "合成文本的两处证据均已核对"}
+}

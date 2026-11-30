@@ -1,0 +1,6 @@
+Synthetic teaching example. The measurement values are invented.
+Table 1. Synthetic voltage measurements
+| Sample | Condition | Offset | Difference |
+| --- | --- | --- | --- |
+| A | dry | −4 mV | ≈ 8 mV |
+| B | wet | ≈ 8 mV | ≈ 8 mV |
