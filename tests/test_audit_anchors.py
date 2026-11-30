@@ -30,6 +30,18 @@ class AnchorAuditTests(unittest.TestCase):
             "run_status": {"status": "success"}
         }
 
+    def test_boolean_page_is_not_a_real_page(self):
+        notes = self.base()
+        notes["evidence_ledger"][0]["pdf_page"] = True
+        result = self.run_case(notes["claims"][0]["statement"], notes)
+        self.assertIn("PAGE_OUT_OF_RANGE", {item["code"] for item in result["findings"]})
+
+    def test_numeric_claim_needs_at_least_one_source(self):
+        notes = self.base()
+        notes["claims"].append({"claim_id": "unbound", "statement": "漂移为 4 nm。", "evidence_ids": []})
+        result = self.run_case(notes["claims"][0]["statement"], notes)
+        self.assertIn("UNBOUND_NUMERIC_RECORD", {item["code"] for item in result["findings"]})
+
     def test_empty_evidence_fails(self):
         report = self.run_case("text", {"evidence_ledger": []})
         self.assertFalse(report["ok"])

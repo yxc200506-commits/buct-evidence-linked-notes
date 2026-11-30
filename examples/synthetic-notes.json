@@ -1,47 +1,51 @@
 {
-  "example_notice": "完全合成的接口示例，不是正式案例结果",
-  "sections": [
-    {"section_id": "sec-method", "source_heading": "第 1 节 方法", "anchors": ["ev-001"]},
-    {"section_id": "sec-results", "source_heading": "第 2 节 结果", "anchors": ["ev-002"]}
-  ],
+  "example_notice": "完全合成的非生物接口示例，不是正式案例结果",
+  "task_answer": {
+    "answer_id": "answer-001",
+    "answer": "观察：样件 A 加载后的电阻高于加载前；正文写作约 12 Ω，结果表分别报告加载前 10.0 Ω、加载后 12.3 Ω，两种精度分别保留。作者解释：材料未提出唯一机制。测量局限：两端法不能区分体材料电阻变化与探针接触变化；需要能独立评估接触电阻的方法才能判别。",
+    "evidence_ids": ["ev-method", "ev-text", "ev-table"]
+  },
   "findings": [
     {
       "finding_id": "finding-001",
-      "statement": "培养 7 天后，20 °C 组发芽率为 72 %，低于 25 °C 组的 88 %。",
-      "object": "同批种子",
-      "method": "恒温培养后计数",
-      "variables": ["培养温度", "第 7 天发芽率"],
-      "comparator": "25 °C 组",
+      "statement": "室温两端测量中，样件 A 加载后的电阻高于加载前；正文为约 12 Ω，结果表为 12.3 Ω 对 10.0 Ω。",
+      "object": "样件 A（加载后）",
+      "method": "两端电阻测量",
+      "comparator": "同一样件 A（加载前）",
       "measured_values": [
-        {"value": 72, "unit": "%", "condition": "20 °C"},
-        {"value": 88, "unit": "%", "condition": "25 °C"}
+        {"presentation": "正文", "value": "约 12", "unit": "Ω"},
+        {"presentation": "结果表，加载后", "value": 12.3, "unit": "Ω"},
+        {"presentation": "结果表，加载前", "value": 10.0, "unit": "Ω"}
       ],
-      "conditions": ["每组 50 粒", "培养 7 天"],
-      "section_id": "sec-results",
-      "evidence_ids": ["ev-001", "ev-002"]
+      "conditions": ["室温", "加载前后"],
+      "evidence_ids": ["ev-method", "ev-text", "ev-table"]
     }
   ],
   "evidence_ledger": [
     {
-      "evidence_id": "ev-001",
+      "evidence_id": "ev-method",
       "source_file": "synthetic-source.txt",
       "pdf_page": 1,
-      "section_id": "sec-method",
-      "locator": {"label": "方法第 1 段", "occurrence": 1},
-      "quote": "将同批种子分别置于 20 °C 和 25 °C，每组 50 粒，培养 7 天。",
-      "supports": [{"type": "section", "id": "sec-method"}, {"type": "finding", "id": "finding-001"}],
+      "quote": "在室温下用两端法测量同一样件加载前后的电阻。该测量不能区分体材料电阻变化与探针接触变化。",
+      "supports": [{"type": "finding", "id": "finding-001"}, {"type": "answer", "id": "answer-001"}],
       "verification": "verified"
     },
     {
-      "evidence_id": "ev-002",
+      "evidence_id": "ev-text",
       "source_file": "synthetic-source.txt",
       "pdf_page": 2,
-      "section_id": "sec-results",
-      "locator": {"label": "结果第 1 段", "occurrence": 1},
-      "quote": "第 7 天，20 °C 组发芽率为 72 %，25 °C 组为 88 %。",
-      "supports": [{"type": "section", "id": "sec-results"}, {"type": "finding", "id": "finding-001"}],
+      "quote": "正文：加载后电阻约为 12 Ω，高于加载前。",
+      "supports": [{"type": "finding", "id": "finding-001"}, {"type": "answer", "id": "answer-001"}],
+      "verification": "verified"
+    },
+    {
+      "evidence_id": "ev-table",
+      "source_file": "synthetic-source.txt",
+      "pdf_page": 2,
+      "quote": "| A | 加载前 | 10.0 Ω |\n| A | 加载后 | 12.3 Ω |",
+      "supports": [{"type": "finding", "id": "finding-001"}, {"type": "answer", "id": "answer-001"}],
       "verification": "verified"
     }
   ],
-  "run_status": {"status": "success", "reason": "合成文本的两处证据均已核对"}
+  "run_status": {"status": "success", "reason": "合成文本中的方法、正文和表格已分别核对"}
 }

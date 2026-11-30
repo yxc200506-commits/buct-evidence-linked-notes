@@ -124,7 +124,7 @@ def audit(notes_path, source_root):
             page_no = ev.get("pdf_page")
             if page_no is None:
                 page_indexes = list(range(len(pages)))
-            elif not isinstance(page_no, int) or page_no < 1 or page_no > len(pages):
+            elif type(page_no) is not int or page_no < 1 or page_no > len(pages):
                 findings.append({"code": "PAGE_OUT_OF_RANGE", "evidence_id": eid, "severity": "error", "pdf_page": page_no})
                 page_indexes = []
             else:
@@ -139,7 +139,7 @@ def audit(notes_path, source_root):
             elif local_count > 1:
                 locator = ev.get("locator")
                 occurrence = locator.get("occurrence") if isinstance(locator, dict) else None
-                if not isinstance(occurrence, int) or occurrence < 1 or occurrence > local_count:
+                if type(occurrence) is not int or occurrence < 1 or occurrence > local_count:
                     findings.append({"code": "AMBIGUOUS_REPEATED_QUOTE", "evidence_id": eid, "severity": "error", "occurrences_on_anchor": local_count, "required": "locator.occurrence"})
 
         supports = ev.get("supports", []) or []
@@ -168,6 +168,8 @@ def audit(notes_path, source_root):
         usable = set(refs) & evidence_ids
         usable.update(reverse_support.get(key, []))
         claim_q = quantities(record_text.get(key, ""))
+        if claim_q and not usable and key[0] in {"claim", "finding", "answer"}:
+            findings.append({"code": "UNBOUND_NUMERIC_RECORD", "record_type": key[0], "record_id": key[1], "severity": "warning"})
         if claim_q and usable:
             evidence_q = set().union(*(quantities(evidence_quotes[eid]) for eid in usable))
             missing = sorted(claim_q - evidence_q)

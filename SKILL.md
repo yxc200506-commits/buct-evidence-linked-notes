@@ -5,7 +5,7 @@ description: 将本地科研论文或题目材料整理为沿原文章节展开�
 
 # 章节对齐科研笔记
 
-版本：1.2.0。只把运行时实际输入文件当作事实依据，不依据文件名、领域标签或常识补造内容，不使用预制答案，全程离线工作。
+版本：1.3.0。只把运行时实际输入文件当作事实依据，不依据文件名、领域标签或常识补造内容，不使用预制答案，全程离线工作。
 
 ## 输入、合同与落盘
 
@@ -15,7 +15,7 @@ description: 将本地科研论文或题目材料整理为沿原文章节展开�
 4. 若要求 Office、幻灯片或图示等可编辑产物，同时生成真实渲染的 PDF/PNG 预览；不能渲染则标为部分完成并说明。
 5. 不臆造模型、耗时、预算、trace、基准分数、软件状态或科学数据，不发布正式案例答案。
 
-## 工作流
+## 短路径工作流
 
 ### 1. 盘点材料与可读性
 
@@ -26,21 +26,31 @@ python3 /skills/weekly-skill/scripts/extract_pages.py \
   /input/paper.pdf /app/work/source_text/paper-pages.txt
 ```
 
-该入口会报告使用 `pdftotext` 还是 PyMuPDF；两者均不可用时明确失败。提取文本不能替代复杂页面目视核对。扫描、加密、缺页、图表缺失或错序不得静默跳过。
+该入口依次尝试可选的 `pdftotext`、PyMuPDF 和最终回退 `pypdf`，报告后端、物理页数和 `verification=unverified`。输出保留空白页槽位；PDF 有页但没有任何可见可提取文字时返回 1 并报告 `no_extractable_text`，不得把它当作成功阅读或已核验证据。所有后端失败返回 2，目标文件不会保留旧内容或半写结果。提取文本不能替代复杂页面目视核对。扫描、加密、缺页、图表缺失或错序不得静默跳过。
 
-先保存契约完整的最小草稿，状态通常为 `partial`。完全无法读取时仍按合同输出，状态用 `unable_to_determine`（或合同规定的等价值）并指出人工接管位置。
+先保存契约完整的最小草稿。完全无法读取时仍按合同输出，状态用 `unable_to_determine`（或合同规定的等价值）并指出人工接管位置。
 
-### 2. 沿原文重建骨架
+### 2. 列清单并保存完整初答
 
-按真实标题层级和出现顺序记录章节，不套固定摘要模板。章节可按材料实际内容选用 `purpose`、`methods_or_evidence`、`findings`、`limitations`、`transition` 和 `anchors`。无标题材料可按可观察段落分块并标注“推定分节”；目录与正文冲突时以正文为主并记录冲突。
+在深入核验前列一份短清单：逐项抄入用户每个明示问题，再补入论文各主要结果、研究问题和关键局限。沿真实标题层级与论证顺序阅读，用清单防止有出处的细节挤掉未回答的问题或主要结果。随后先写并保存一版覆盖全部清单的初答；未找到的项目直接标为“原文未报告”或“暂无法判断”，不要等证据账本完成才作答。无标题材料可按可观察段落分块并标注“推定分节”；目录与正文冲突时以正文为主并记录冲突。
 
-### 3. 建证据账本，再写结论
+### 3. 就地核验并修订
 
-关键陈述先建立证据条目，再由任务答案、章节、发现或知识条目引用。证据包含实际文件、可得页码、章节或局部定位、短而独特的原文摘录与支持范围。区分 PDF 页序和印刷页码；未知就省略可选字段或按严格合同写未知，不猜页码。
+逐项检查初答。每个关键主张旁直接放实际文件、可得页码、章节/图表/段落定位；若一个主张需要两处材料，两处都列在该主张旁，不能只在全文末尾放一个笼统来源。合同允许且确有复用价值时，可另加紧凑来源索引；不要为每句话复制一套大账本，也无需为了完成阅读而运行脚本。区分 PDF 页序和印刷页码；未知就省略可选字段或按严格合同表达未知，不猜页码。
 
 核验状态只表达实际完成度：`verified` 为已在对应原件逐字复核；`located` 为位置可找但版面或唯一性仍有限；`unverified` 为无法回看原件；`conflict` 为来源冲突。摘要或讨论中的转述不能伪装成原始实验结果证据。一个摘录只支持陈述的一部分时，拆分陈述或写明 `support_scope`。
 
-### 4. 提取通用科学发现
+每组定量比较必须在同一条主张中保留对象、比较组、值与单位、`近似`/`超过`/`截至`等强弱限定、方法或工况和各自出处。多栏表须从同一行和对应列核对对象、条件、指标和值；相同数值不能证明对象相同。正文、图注与表格若数值、精度、条件或时间范围不同，分别记录其原样呈现和来源，不擅自平均、换精度或合并。
+
+按“观察 → 作者解释 → 独立证据或测量局限”展开结果：
+
+- 观察只写仪器、图表或实验直接显示的内容；
+- 作者解释明确标为解释或推断，不改写成直接可见事实；
+- 说明哪些方法能区分备选解释、哪些不能；没有独立判别证据时保留机制不确定性。
+
+实验操作按实际用途分组，而不是机械照抄步骤。用户问到但原文找不到的参数写“原文未报告”；因扫描、错序或解析失败看不到则写“无法解析/需查看原页”，二者不能混同。研究问题、主要结果和关键局限应放在容易快速找到的位置。
+
+### 4. 按需结构化
 
 围绕材料真正的发现对象组织，而不是预设某种数学指标。对每条关键发现，连接以下实际存在的信息：
 
@@ -54,24 +64,24 @@ python3 /skills/weekly-skill/scripts/extract_pages.py \
 
 这些项目不是必填清单。定性发现可以没有数值；无比较的描述可以没有 comparator；原文未报告的可选项不要为了“完整”而补空字段。不得把相邻但未建立关系的对象和数值拼成发现。作者报告、图上估读、本次推导、推断和冲突应分开；关联不写成因果。
 
-遇到表格中的定量比较，先回到同一行和对应列核对对象、工况、比较符、结果与单位。用真实页内行号及表头生成审计输入，在 TSV 或用竖线分列的表格上执行 `scripts/check_table_bindings.py`，见 [表格核对说明](references/table-bindings.md)。PDF 若未可靠保留分列，保留原页人工核验状态。正文与表格使用不同精度、条件或时间范围时，将两处证据分别保留。
+遇到表格中的定量比较，先回到同一行和对应列核对对象、工况、比较符、结果与单位。只有表格复杂且可靠保留了行列时，才按需使用 `scripts/check_table_bindings.py`（见 [表格核对说明](references/table-bindings.md)）；PDF 未可靠分列时保留原页人工核验状态，不为调用工具而重抄表格。
 
-### 5. 形成可复用笔记
+### 5. 服从案例合同
 
-在合同允许时按任务选用 `paper_identity`、`task_answer`、`sections`、`findings`、`knowledge_entries`、`evidence_ledger`、`uncertainties`、`conflicts`、`missing_or_unreadable`、`change_log`、`validation` 和 `run_status`。字段格式见 [references/schema.md](references/schema.md)。
+最终形态严格服从用户的 case contract。只交付读者请求的答案和必要产物，不为了审计附加无关的大册、重复账本或未经要求的附件。在合同允许且任务受益时，才选用 `paper_identity`、`task_answer`、`sections`、`findings`、`knowledge_entries`、紧凑的 `evidence_ledger`、`uncertainties`、`conflicts`、`missing_or_unreadable`、`change_log`、`validation` 和 `run_status`。字段格式见 [references/schema.md](references/schema.md)。
 
 知识条目保持原子性，可含规范术语、原文词形、类型、章节、陈述、证据和置信度。检索词只扩展可由材料支持的词形。输出顺序保持论文顺序，直接答案置于易找位置。
 
-### 6. 确定性审计与交付
+### 6. 按需审计与交付
 
-在 /app/work/audit-notes.json 保存符合字段说明的中间账本。它可与最终案例契约有不同外层结构。若已保存逐页 UTF-8 文本，运行：
+只有输出确实采用结构化证据引用且已保存逐页 UTF-8 文本时，才可在 `/app/work/audit-notes.json` 保存最小审计输入并运行：
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/audit_anchors.py \
   --notes /app/work/audit-notes.json --source-root /app/work/source_text
 ```
 
-审计器检查空证据账本、路径包含、文件与页码、跨页摘录、同页重复摘录的机器可核验消歧、支持类型的双向悬空引用，以及多证据联合后的科学数量/单位。它只做确定性检查，不代替阅读或证明科学解释正确。把报告摘要写入 `validation`，修复确定错误，对语义歧义保留诚实限制。
+审计器只检查确定性的路径、锚点和引用关系；通过审计不证明答案完整，也不证明科学解释正确。不要让审计取代清单复核或增加合同外输出。
 
 最终先写临时 JSON，再原子改名为 `result.json`；重新解析，确认 `case_id`、严格合同字段和全部证据引用。运行状态优先限制为 `success`、`partial`、`unable_to_determine`、`refused`，不要创造显得精确但不可比较的状态。
 
@@ -85,4 +95,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/audit_anchors.py 
 
 ## 合成示例与测试
 
-[examples/synthetic-source.txt](examples/synthetic-source.txt) 和 [examples/synthetic-notes.json](examples/synthetic-notes.json) 是种子发芽观察的紧凑合成示例，只演示接口，与正式案例无关。使用方法、实际依赖和回归测试见 [README.md](README.md)。
+[examples/synthetic-source.txt](examples/synthetic-source.txt) 和 [examples/synthetic-notes.json](examples/synthetic-notes.json) 是非生物、无害的合成测量示例，演示正文与表格精度不同以及测量不能单独识别机制；只演示接口，与正式案例无关。使用方法、实际依赖和回归测试见 [README.md](README.md)。

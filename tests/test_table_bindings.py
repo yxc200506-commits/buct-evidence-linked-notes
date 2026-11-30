@@ -52,6 +52,12 @@ class BindingTests(unittest.TestCase):
         out = run(result={'column':'Rate', 'value':'≈ 8 mV'})
         self.assertEqual(out['mismatched_roles'], ['result'])
 
+    def test_wrong_sample_and_column_rejected_despite_value_elsewhere(self):
+        out = run(object={'column':'Sample','value':'B'},
+                  result={'column':'Rate','value':'≈ 8 mV'})
+        self.assertEqual(out['status'], 'mismatch')
+        self.assertEqual(out['mismatched_roles'], ['object', 'result'])
+
     def test_equality_is_not_approximation(self):
         self.assertEqual(run(result={'column':'Capacity','value':'= 8 mV'})['mismatched_roles'], ['result'])
 
