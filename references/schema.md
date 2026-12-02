@@ -1,4 +1,4 @@
-# 字段与核验规范（1.3.0）
+# 字段与核验规范（1.4.0）
 
 运行时 `output_contract` 是唯一强制合同。以下是合同允许扩展时的推荐结构，不得因为某字段在材料中不存在而强制补空值；只有严格合同要求的缺失字段才必须保留并按合同表达未知。
 
@@ -41,6 +41,20 @@
 ```
 
 逐页文本以换页符 `\f` 分页，`pdf_page` 从 1 开始。跨页拼成的摘录不是单页锚点。相同摘录在同一页重复时，字符串式“某段”不足以机器消歧；提供可验证的 `locator.occurrence`，或缩短/扩展摘录使其唯一。`supports` 可指向 `claim`、`answer`、`section`、`knowledge` 或 `finding`。记录侧也应通过 `evidence_ids`（章节用 `anchors`）回链。
+
+同页存在正文复述、相邻图或多个子图时，可在原证据条目中加入可选区域证明，不改变交付合同：
+
+```json
+"region_proof": {
+  "kind": "figure",
+  "figure_label": "Figure 2",
+  "panel_label": "(b)",
+  "start_quote": "Figure 2. Multi-line caption first line second line (a)",
+  "end_quote": "end of the Figure 2 caption"
+}
+```
+
+`start_quote`、`end_quote` 必须来自指定物理页且各只出现一次；引文必须在两者之间恰好一次。`kind=figure` 时图号必须完整匹配并在来源独立行/段起点，且目标引文处的当前图号、最近面板仍分别等于 `figure_label`、`panel_label`。正文中的“见 Figure X”、`Fig 1` 对 `Figure 10`、跨过下一图/章节的宽边界均不能验证。`kind=body` 的引文不得落入边界之间可识别的图注。空白和换行会归一，因此支持多行图注；若 PDF 线性化融合页眉、面板或图文次序无法可靠识别，应转人工查看原页。任何匹配失败、重复或边界次序不明都使区域证明失败；纯自填标签不能替代来源边界。无 `region_proof` 的旧账本继续按页级规则工作。
 
 ## 章节与知识条目
 
